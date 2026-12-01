@@ -1,6 +1,6 @@
 # agent-cross-session-mcp
 
-**TL;DR** — 一個 MCP server，令 DSH 唔同 session 嘅 agent 知道彼此做緊咩：邊個 session 喺邊個 workspace、跑緊乜 tool、最後一句 human 問咩、最後答咗啲乜，仲可以互相留低 note。
+**TL;DR** — an MCP server that lets agents in different DSH sessions see what each other are doing: which session is in which workspace, which tool is running, the last human request, the last reply — and they can leave each other notes.
 
 It reads DSH's own session logs (`~/.dsh/sessions/**/session.v<N>.jsonl.zstd`) and never writes to another
 session. A small append-only board carries voluntary announcements.
@@ -35,14 +35,14 @@ Example `peers` output:
 DSH sessions — 2 shown of 12 on disk · 1 running a tool · active within 30m · now 09-12 01:56
 
 1) 74f51504
-   workspace : C:\Users\cheun\Desktop\agent_cross-session_mcp
+   workspace : C:\Users\cheun\.dsh\repos\agent_cross-session_mcp
    status    : busy — running run_code (last event 1s ago)
    said      : (turn in progress)
 
 2) fa12628a
    workspace : C:\Users\cheun\.dsh
    status    : idle (last event 13m ago)
-   said      : 搞好晒，寫入咗 my_agent_setting repo（3 個檔改動，未 commit）…
+   said      : all done — mirrored into the my_agent_setting repo (3 files changed, not committed)…
 ```
 
 ## How it works
@@ -110,8 +110,8 @@ Add one row to `~/.dsh/profiles/<profile>/cordis.patch.yml`:
         serverName: crosssession
         transport: stdio
         command: node
-        args: ['C:\Users\cheun\Desktop\agent_cross-session_mcp\server.mjs']
-        cwd: 'C:\Users\cheun\Desktop\agent_cross-session_mcp'
+        args: ['C:\Users\cheun\.dsh\repos\agent_cross-session_mcp\server.mjs']
+        cwd: 'C:\Users\cheun\.dsh\repos\agent_cross-session_mcp'
 ```
 
 Notes:

@@ -1,28 +1,28 @@
 ---
 name: cross-session
-description: 用 mcp__crosssession__* tools 睇其他 DSH session 做緊咩，或者通知佢哋自己做緊咩。當用戶提到「另一個 session／另一個 window／另一邊」、要做可能同其他 session 撞嘅嘢（同一個 repo、長任務、改同一批檔案）、或者想知係咪已經有 session 處理緊同一件事時使用。
+description: Use the mcp__crosssession__* tools to see what other DSH sessions are doing, or to tell them what you are doing. Use when the user mentions "another session", "another window" or "the other side", when work could collide with another session (same repo, long task, same files), or when you need to know whether someone is already handling the same thing.
 ---
 
-# Cross-session awareness（DSH）
+# Cross-session awareness (DSH)
 
-`mcp__crosssession__*` 係一個唯讀 DSH session log 嘅 MCP server（source：`Desktop/agent_cross-session_mcp`），
-令一個 session 知道其他 session 做緊咩。
+`mcp__crosssession__*` is an MCP server that reads DSH session logs read-only (source: this repo),
+so one session can see what the other sessions are doing.
 
-## 幾時用邊個 tool
+## Which tool when
 
-| 情況 | Tool |
+| Situation | Tool |
 |---|---|
-| 開一個會改 repo／跑長任務之前 | `peers` — 睇下有冇其他 session 喺同一個 workspace 做緊嘢 |
-| 用戶話「另一邊／另一個 session 做緊」 | `peers` 搵到之後用 `session_detail` 睇佢做過咩 |
-| 要改一個可能有第二個 session 郁緊嘅 repo | `overlaps` — 列邊啲檔案兩個 session 都掂過、有冇 git 撞 |
-| 自己要霸住某個 repo／做長時間改動 | `announce` 一句（一句起兩句止，用返對話語言） |
-| 想知有冇人留低嘢俾你 | `board` |
-| 唔肯定自己係邊個 session | `whoami` |
+| Before starting work that edits a repo or runs long | `peers` — check whether another session is working in the same workspace |
+| The user says "the other side / another session is doing it" | find it with `peers`, then `session_detail` for what it did |
+| About to edit a repo another session might be touching | `overlaps` — which files both sessions touched, whether git collided |
+| You need to claim a repo / make a long change | one-line `announce` (one or two sentences, in the conversation's language) |
+| Want to know whether someone left you a note | `board` |
+| Not sure which session you are | `whoami` |
 
-## 規則
-- **唔好每個 turn 都 call** — 開工前、交更、或者用戶問到先 call。
-- `peers` 入面標住 `← this session` 嘅就係你自己，唔好當佢係其他 session。
-- 呢啲 tools 唔會改其他 session 嘅嘢；唯一會寫嘢嘅係 `announce`（寫入 `~/.dsh/cross-session/board.jsonl`）。
-- 見到另一個 session 已經做緊同一件事：**唔好照做**，同用戶講聲先。
-- `overlaps` 報 `⚠ CONFLICT` 或者「兩個 session 都跑 git」：停手同用戶講，建議其中一邊開 `git worktree`（用 `using-git-worktrees` skill）。
-- Session log 係 live append 嘅，所以 `peers` 睇到嘅係「幾秒前」嘅狀態，唔係歷史。
+## Rules
+- **Do not call on every turn** — before starting work, at a handover, or when the user asks.
+- The entry marked `← this session` in `peers` is you; do not treat it as another session.
+- These tools never modify another session; the only writer is `announce` (appends to `~/.dsh/cross-session/board.jsonl`).
+- If another session is already doing the same thing: **do not duplicate it** — tell the user first.
+- If `overlaps` reports `⚠ CONFLICT` or "two sessions both ran git": stop and tell the user, and suggest a `git worktree` on one side (the `using-git-worktrees` skill).
+- Session logs are appended live, so `peers` shows state from seconds ago, not history.
