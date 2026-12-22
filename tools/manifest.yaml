@@ -1,0 +1,136 @@
+# External tools and agent harnesses used across workspaces.
+# Secrets, API keys, and credentials are never stored here.
+updated: "2026-12-22"
+
+harnesses:
+  dsh_desktop:
+    name: DeepSeek Harness (Desktop)
+    home: "%USERPROFILE%\\.dsh"
+    restore:
+      - source: AGENTS.md
+        target: "%USERPROFILE%\\.dsh\\AGENTS.md"
+      - source: skills/
+        target: "%USERPROFILE%\\.dsh\\skills\\"
+      - source: mcp/agent-cross-session-mcp/
+        target: "%USERPROFILE%\\.dsh\\repos\\agent_cross-session_mcp\\"
+      - source: profiles/desktop/cordis.patch.yml
+        target: "%USERPROFILE%\\.dsh\\profiles\\desktop\\cordis.patch.yml"
+      - source: profiles/desktop/package.json
+        target: "%USERPROFILE%\\.dsh\\profiles\\desktop\\package.json"
+
+  antigravity:
+    name: Antigravity (agy)
+    global_skills_dir: "%USERPROFILE%\\.gemini\\config\\skills"
+    cross_harness_skills_dir: "%USERPROFILE%\\.agents\\skills"
+    repo_skills_dir: "<repo>\\.agents\\skills"
+    harness_router_pattern:
+      shared: AGENTS.md
+      antigravity: agy.md
+      dsh: dsh.md
+    recommended_global_skills:
+      - brainstorming
+      - caveman
+      - codebase-structure
+      - feature-workflow
+      - tla-code-review
+      - using-superpowers
+      - verification-before-completion
+      - writing-plans
+    cross_harness_skills:
+      - reverse-engineer-anything
+
+tools:
+  - id: artex
+    name: ARTEX
+    kind: security-scanner
+    upstream: https://github.com/BaaRai/ARTEX.git
+    pinned_ref: "9c5069c"
+    used_by:
+      - STT_Sum_Tag_Trend
+      - Psyche
+    install:
+      - "git clone https://github.com/BaaRai/ARTEX.git"
+      - "Follow ARTEX/INSTALL.md (Docker Compose stack + Go/web services)"
+    notes: >-
+      Self-hosted multi-agent penetration testing & security audit tool.
+      Keeps its own 17 offensive skills inside ARTEX/skills/ (not duplicated into my_agent_setting/skills/).
+
+  - id: ansede-static
+    name: ansede-static
+    kind: sast-cli
+    ecosystem: python
+    version: "6.4.0"
+    used_by:
+      - Psyche
+    install:
+      - "pip install ansede-static==6.4.0"
+    notes: >-
+      Offline SAST scanner invoked by Psyche/scripts/precommit_check.py against
+      .ansede-baseline.json during pre-commit and CI checks.
+
+  - id: codebase-memory-mcp
+    name: codebase-memory-mcp (cbm)
+    kind: mcp-server
+    upstream: https://github.com/DeusData/codebase-memory-mcp
+    version: "0.12.1"
+    local_path: "%USERPROFILE%\\.dsh\\repos\\codebase-memory-mcp\\bin\\codebase-memory-mcp.exe"
+    dsh_patch_id: mcp-codebase-memory
+    env:
+      CBM_CACHE_DIR: "%USERPROFILE%\\.cbm\\cache"
+      CBM_RUNTIME_DIR: "%USERPROFILE%\\.cbm\\runtime"
+    notes: >-
+      Local code graph MCP server (17 tools). Configured in profiles/desktop/cordis.patch.yml
+      with toolCallTimeoutMs: 600000. Custom CBM_CACHE_DIR/CBM_RUNTIME_DIR avoids Windows
+      sandbox ACL rejection on default AppData/Temp paths.
+
+  - id: rea-agents
+    name: REA (Reverse Engineer Anything)
+    kind: mcp-server-and-cli
+    upstream: https://github.com/morluto/rea
+    package: "rea-agents@6.7.0"
+    local_path: "%USERPROFILE%\\.dsh\\repos\\rea-agents"
+    paired_skill: skills/reverse-engineer-anything
+    install:
+      - "npx -y rea-agents@6.7.0 doctor --client antigravity --json"
+      - "npx -y rea-agents@6.7.0 setup --client antigravity --dry-run --json"
+      - "npx -y rea-agents@6.7.0 setup --client antigravity --yes"
+    notes: >-
+      Binary, Electron/JS, APK, firmware, and capture reverse-engineering MCP/CLI.
+      Supports client IDs including antigravity and dsh. Static JS/ZIP/PE resource
+      inspection needs no external engine; native/Android/firmware tasks use BYO tools.
+
+  - id: agent-cross-session-mcp
+    name: agent-cross-session-mcp
+    kind: mcp-server
+    source: in-repo (mcp/agent-cross-session-mcp)
+    local_path: "%USERPROFILE%\\.dsh\\repos\\agent_cross-session_mcp\\server.mjs"
+    dsh_patch_id: mcp-cross-session
+    paired_skill: skills/cross-session
+    notes: >-
+      Cross-session overlap detection and peer awareness MCP server.
+
+  - id: mcp-proxy-for-aws
+    name: AWS MCP Server (read-only)
+    kind: mcp-server
+    local_path: "%USERPROFILE%\\.local\\bin\\mcp-proxy-for-aws.exe"
+    dsh_patch_id: mcp-aws
+    notes: >-
+      Proxies https://aws-mcp.us-east-1.api.aws/mcp in --read-only mode; uses ~/.aws credentials.
+
+  - id: openviking
+    name: OpenViking Memory Server
+    kind: memory-service
+    dsh_plugin: "@openviking/dsh-memory-plugin@0.5.28"
+    local_config: "%USERPROFILE%\\.openviking\\ov.conf"
+    port: 1933
+    notes: >-
+      Automatic session memory capture and retrieval (mcp__openviking__*).
+      Credentials live outside this repo.
+
+  - id: tla2tools
+    name: TLA+ Tools (SANY / TLC)
+    kind: optional-verifier
+    paired_skill: skills/tla-code-review
+    notes: >-
+      Optional JDK + tla2tools.jar for Path A automated model checking in tla-code-review.
+      When unavailable locally, the skill falls back to Path B (read-only adversarial subagent).
