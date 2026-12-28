@@ -3,7 +3,7 @@
 **TL;DR** — an MCP server that lets agents in different DSH sessions see what each other are doing: which session is in which workspace, which tool is running, the last human request, the last reply — and they can leave each other notes.
 
 It reads DSH's own session logs (`~/.dsh/sessions/**/session.v<N>.jsonl.zstd`) and never writes to another
-session. A small append-only board carries voluntary announcements.
+session. A small board carries voluntary announcements; notes expire (default 24h) and are deleted automatically.
 
 ## Why this exists
 
@@ -25,8 +25,8 @@ This server closes that gap with two read paths and one write path:
 | `peers` | Who else is running, in which workspace, doing what — tool in flight, last human request, last reply. |
 | `session_detail` | The recent timeline of one session: human messages, agent replies, tool calls in order. |
 | `overlaps` | Which files two sessions both touched, which share a workspace, and which ran git in the same repo. |
-| `announce` | Post a note for the other sessions (what you own, what you decided). |
-| `board` | Read the notes other sessions posted, newest first. |
+| `announce` | Post a note for the other sessions (what you own, what you decided). Optional `ttl_minutes` (default 24h); expired notes are deleted automatically. |
+| `board` | Read the notes other sessions posted, newest first. Expired notes are pruned before reading. |
 | `whoami` | Which session am I, which workspace, what am I doing. |
 
 Example `peers` output:
@@ -66,6 +66,12 @@ note and says it was anonymous.
 
 **Nothing here needs DSH to change.** The server is a plain stdio MCP process; DSH mounts it
 through `dsh-mcp-client` like any other MCP server.
+
+**Board notes expire.** `announce` stores `expiresAt` on every note — default 24h, overridable
+per note with `ttl_minutes` or server-wide with `CROSS_SESSION_BOARD_TTL_MINUTES`. `board` and
+`announce` prune expired notes (legacy notes without `expiresAt` are treated as `at + TTL`) under
+a short-lived `.lock` file before reading or writing, so concurrent sessions cannot lose each
+other's posts during a rewrite. Past 1 MB the board compacts to its newest 500 live notes.
 
 ## Collision prevention
 
@@ -130,6 +136,7 @@ Notes:
 | `DSH_HOME` | `~/.dsh` | Home whose `sessions/` directory is read. |
 | `DSH_SESSIONS_DIR` | `<DSH_HOME>/sessions` | Session store root, when it is not under the home. |
 | `CROSS_SESSION_BOARD` | `<DSH_HOME>/cross-session/board.jsonl` | Announcement log. |
+| `CROSS_SESSION_BOARD_TTL_MINUTES` | `1440` | Default note lifetime in minutes before automatic deletion (24h). |
 | `CROSS_SESSION_SERVER_NAME` | `crosssession` | MCP server name used for caller identification. |
 
 ## Layout
@@ -138,7 +145,7 @@ Notes:
 server.mjs                    stdio transport only (MCP SDK wiring)
 lib/tools.mjs                 tool definitions, handlers, rendering
 lib/session-logs.mjs          zstd frame scanner, windowed reader, summarizer, activity, caller lookup
-lib/board.mjs                 append-only announcement log with size-capped compaction
+lib/board.mjs                 announcement log with TTL expiry, locked pruning and size-capped compaction
 skills/cross-session/SKILL.md the DSH skill that tells an agent when to reach for these tools
 install/cordis-block.yml      the MCP row, with __ROOT__/__SERVER__ placeholders
 scripts/install-to-dsh.ps1    installs the skill + row into the live DSH home and mirrors my_agent_setting

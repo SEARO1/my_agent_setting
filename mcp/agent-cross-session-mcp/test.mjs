@@ -223,6 +223,86 @@ await test('announce and board round trip', async () => {
   assert.equal(board.readAnnouncements({ limit: 1 })[0].text, 'test note from npm test');
 });
 
+await test('announcements carry an expiry and honour ttl_minutes', async () => {
+  fs.rmSync(path.dirname(board.boardFile()), { recursive: true, force: true });
+  const before = Date.now();
+  const posted = await callTool('announce', { text: 'short-lived note', ttl_minutes: 5 });
+  const stored = board.readAnnouncements({ limit: 1 })[0];
+  assert.equal(stored.text, 'short-lived note');
+  assert.ok(stored.expiresAt >= before + 5 * 60_000 - 1000, 'expiresAt should be ~5 minutes from now');
+  assert.ok(stored.expiresAt <= Date.now() + 5 * 60_000 + 1000);
+  assert.match(posted, /Expires /);
+});
+
+await test('expired board entries are deleted on read and announce', async () => {
+  const file = board.boardFile();
+  const now = Date.now();
+  const ttl = board.boardTtlMinutes();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const legacyOldAt = now - (ttl + 60) * 60_000;
+  const seeded = [
+    { at: now - 60_000, sessionId: 'old', cwd: null, text: 'expired explicit', expiresAt: now - 1000 },
+    { at: legacyOldAt, sessionId: 'legacy', cwd: null, text: 'expired legacy' },
+    { at: now - 60_000, sessionId: 'live', cwd: null, text: 'live explicit', expiresAt: now + 60_000 },
+    { at: now - 60_000, sessionId: 'legacy-live', cwd: null, text: 'live legacy' },
+  ];
+  fs.writeFileSync(file, seeded.map((entry) => JSON.stringify(entry)).join('\n') + '\n', 'utf8');
+  const viaBoard = await callTool('board', { limit: 10 });
+  assert.match(viaBoard, /live explicit/);
+  assert.match(viaBoard, /live legacy/);
+  assert.doesNotMatch(viaBoard, /expired explicit|expired legacy/);
+  const afterRead = fs.readFileSync(file, 'utf8');
+  assert.doesNotMatch(afterRead, /expired explicit|expired legacy/);
+  assert.equal(fs.existsSync(file + '.lock'), false);
+  fs.appendFileSync(file, JSON.stringify({ at: now, sessionId: null, cwd: null, text: 'stale before announce', expiresAt: now - 1 }) + '\n');
+  await callTool('announce', { text: 'fresh note' });
+  const afterAnnounce = fs.readFileSync(file, 'utf8');
+  assert.doesNotMatch(afterAnnounce, /stale before announce/);
+  assert.match(afterAnnounce, /fresh note/);
+  assert.match(await callTool('board', { limit: 10 }), /fresh note[\s\S]*live explicit/);
+});
+
+await test('CROSS_SESSION_BOARD_TTL_MINUTES changes the default ttl', async () => {
+  const previous = process.env.CROSS_SESSION_BOARD_TTL_MINUTES;
+  process.env.CROSS_SESSION_BOARD_TTL_MINUTES = '3';
+  try {
+    fs.rmSync(path.dirname(board.boardFile()), { recursive: true, force: true });
+    const before = Date.now();
+    await callTool('announce', { text: 'env ttl note' });
+    const stored = board.readAnnouncements({ limit: 1 })[0];
+    assert.ok(stored.expiresAt >= before + 3 * 60_000 - 1000);
+    assert.ok(stored.expiresAt <= Date.now() + 3 * 60_000 + 1000);
+  } finally {
+    if (previous === undefined) delete process.env.CROSS_SESSION_BOARD_TTL_MINUTES;
+    else process.env.CROSS_SESSION_BOARD_TTL_MINUTES = previous;
+  }
+});
+
+await test('announce rejects a non-positive ttl_minutes', async () => {
+  await assert.rejects(() => callTool('announce', { text: 'bad ttl', ttl_minutes: 0 }), /ttl_minutes/);
+  await assert.rejects(() => callTool('announce', { text: 'bad ttl', ttl_minutes: -5 }), /ttl_minutes/);
+});
+
+await test('board compacts past 1MB keeping the newest 500 notes', async () => {
+  const file = board.boardFile();
+  fs.rmSync(path.dirname(file), { recursive: true, force: true });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const now = Date.now();
+  const pad = 'x'.repeat(2000);
+  const lines = Array.from({ length: 600 }, (_, index) => JSON.stringify({
+    at: now,
+    sessionId: 's',
+    cwd: null,
+    text: `${index} ${pad}`,
+    expiresAt: now + 3_600_000,
+  }));
+  fs.writeFileSync(file, lines.join('\n') + '\n', 'utf8');
+  await callTool('announce', { text: 'newest after compaction' });
+  const stored = board.readAnnouncements({ limit: 1000 });
+  assert.equal(stored.length, 500);
+  assert.equal(stored[0].text, 'newest after compaction');
+});
+
 await test('whoami answers even without a matching call', async () => {
   const text = await callTool('whoami', {});
   assert.ok(text.length > 10);

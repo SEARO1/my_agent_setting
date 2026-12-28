@@ -105,11 +105,15 @@ const TOOLS = [
   {
     name: 'announce',
     description:
-      'Post a short note for the other DSH sessions: what you are working on, which files or repo you are touching, or a decision they need to see. Other sessions read it with `board`. Call it when you start something long, take ownership of files another session might edit, or finish a task.',
+      'Post a short note for the other DSH sessions: what you are working on, which files or repo you are touching, or a decision they need to see. Other sessions read it with `board`. Notes expire and are deleted automatically (default 24h; pass ttl_minutes to change). Call it when you start something long, take ownership of files another session might edit, or finish a task.',
     inputSchema: {
       type: 'object',
       properties: {
         text: { type: 'string', description: 'One or two sentences, in the language of the conversation.' },
+        ttl_minutes: {
+          type: 'number',
+          description: 'How long the note stays on the board before it is deleted (default 1440 = 24h; CROSS_SESSION_BOARD_TTL_MINUTES sets the server default).',
+        },
       },
       required: ['text'],
       additionalProperties: false,
@@ -117,7 +121,7 @@ const TOOLS = [
   },
   {
     name: 'board',
-    description: 'Read the notes other DSH sessions posted with `announce`, newest first.',
+    description: 'Read the notes other DSH sessions posted with `announce`, newest first. Expired notes are deleted automatically.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -202,13 +206,18 @@ async function handleSessionDetail(args) {
 async function handleAnnounce(args) {
   const text = String(args.text ?? '').trim();
   if (!text) throw new Error('text is required');
+  let ttlMinutes;
+  if (args.ttl_minutes !== undefined && args.ttl_minutes !== null && args.ttl_minutes !== '') {
+    ttlMinutes = numberArg(args.ttl_minutes, Number.NaN);
+    if (!Number.isFinite(ttlMinutes) || ttlMinutes <= 0) throw new Error('ttl_minutes must be a positive number');
+  }
   const caller = await identifyCaller(PUBLIC_NAMES, { attempts: 4, delayMs: 250 });
-  appendAnnouncement({ sessionId: caller?.sessionId ?? null, cwd: caller?.cwd ?? null, text });
+  const record = appendAnnouncement({ sessionId: caller?.sessionId ?? null, cwd: caller?.cwd ?? null, text, ttlMinutes });
   const head =
     caller === null
       ? 'Posted, but the calling session could not be identified (stored anonymously).'
       : `Posted as ${shortId(caller.sessionId)} (${caller.cwd ?? 'unknown workspace'}).`;
-  return [head, '', renderBoard(readAnnouncements({ limit: 5 }))].join('\n');
+  return [head, `Expires ${formatStamp(record.expiresAt)}.`, '', renderBoard(readAnnouncements({ limit: 5 }))].join('\n');
 }
 
 /**
