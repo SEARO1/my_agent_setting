@@ -1,28 +1,28 @@
 ---
 name: dsh-internals
-description: DSH (DeepSeek Harness) 內部機制地圖 — cordis 組合架構、套件佈局、AGENTS.md 指令系統、session log 格式、MCP/skills/memory 機制。當要研究 DSH 點運作、改 DSH 設定、或者想知某個機制喺邊度實作時使用。
-whenToUse: 用戶問 DSH 內部原理、要 patch cordis.yml、要搵 DSH source code、或者研究 DSH 記憶/RAG/MCP/skills 機制。
+description: Map of DSH (DeepSeek Harness) internals — cordis composition architecture, package layout, AGENTS.md instruction system, session log format, and MCP/skills/memory mechanisms. Use when researching how DSH works, changing DSH config, or finding where a mechanism is implemented.
+whenToUse: The user asks about DSH internals, wants to patch cordis.yml, needs to locate DSH source code, or is researching DSH memory/RAG/MCP/skills mechanisms.
 ---
 
-# DSH Internals（DeepSeek Harness 內部機制地圖）
+# DSH Internals (DeepSeek Harness Internal Mechanism Map)
 
-## 快速定位
-- **Source code**：`~/.dsh/profiles/node_modules/@deepseek-ai/*`（全部套件都有 README.md 講機制）
-- **用戶設定**：`~/.dsh/settings.yaml`（模型/provider，熱更新）
-- **Profile patch**：`~/.dsh/profiles/web/cordis.patch.yml`（改 config 喺度改；**patch 會成個替換 row config，唔係 merge**）
-- **憑證**：`~/.dsh/.credentials.yaml`（`OPENCODE_GO_API_KEY`）
-- **Skills**：`~/.dsh/skills/<name>/SKILL.md`（watcher 自動發現）
-- **Sessions**：`~/.dsh/sessions/<workspace-hash>/<session-id>/session.jsonl.zstd`
+## Quick reference
+- **Source code**: `~/.dsh/profiles/node_modules/@deepseek-ai/*` (every package has a README.md explaining its mechanisms)
+- **User settings**: `~/.dsh/settings.yaml` (model/provider, hot-reloaded)
+- **Profile patch**: `~/.dsh/profiles/web/cordis.patch.yml` (edit config here; **a patch replaces the whole row config, it does not merge**)
+- **Credentials**: `~/.dsh/.credentials.yaml` (`OPENCODE_GO_API_KEY`)
+- **Skills**: `~/.dsh/skills/<name>/SKILL.md` (auto-discovered by the watcher)
+- **Sessions**: `~/.dsh/sessions/<workspace-hash>/<session-id>/session.jsonl.zstd`
 
-## 關鍵機制
-1. **AGENTS.md 指令鏈**：`~/.dsh/AGENTS.md` 全域 + 專案 AGENTS.md/CLAUDE.md + AGENTS.local.md overlay。maxBytes 65536。冇 watcher，touch-driven。
-2. **Skills**：frontmatter name(kebab-case) + description(必填)。模型按 description 觸發。
-3. **MCP**：`@deepseek-ai/dsh-mcp-client`，stdio/streamable-http，工具名 `mcp__<server>__<tool>`，改 cordis.patch.yml 加 entry，HMR 自動重連。
-4. **Session FTS**：`dsh-session-query-sqlite`，base 係 `openAt: never`（關）。要開就 patch。
-5. **Web search**：`dsh-web-search-deepseek` 用 DEEPSEEK_API_KEY — **用戶冇呢個 key，唔好用**；用 web-research-fallback skill。
-6. **Session log 格式**：JSONL + 串聯 zstd frames；Node `node:zlib` 有 zstdDecompressSync。Record types：user/message、assistant/message、tool/call、session/title...（詳見 knowledge/research/session-log-format.md）
+## Key mechanisms
+1. **AGENTS.md instruction chain**: `~/.dsh/AGENTS.md` global + project AGENTS.md/CLAUDE.md + AGENTS.local.md overlay. maxBytes 65536. No watcher; touch-driven.
+2. **Skills**: frontmatter name (kebab-case) + description (required). The model triggers them by description.
+3. **MCP**: `@deepseek-ai/dsh-mcp-client`, stdio/streamable-http, tool names `mcp__<server>__<tool>`. Add an entry in cordis.patch.yml; HMR reconnects automatically.
+4. **Session FTS**: `dsh-session-query-sqlite`; base config is `openAt: never` (off). Patch it to enable.
+5. **Web search**: `dsh-web-search-deepseek` uses DEEPSEEK_API_KEY — **the user does not have this key, don't use it**; use the web-research-fallback skill.
+6. **Session log format**: JSONL + concatenated zstd frames; Node's `node:zlib` has `zstdDecompressSync`. Record types: user/message, assistant/message, tool/call, session/title... (see knowledge/research/session-log-format.md for details)
 
-## 常用操作
-- 研究機制：讀對應套件 README（例如 `dsh-agent-instructions/README.md`）
-- 改設定：edit `cordis.patch.yml`，跟 YAML array 格式，id 對應 row
-- 睇 session：寫 node script 用 zstdDecompressSync 解壓
+## Common operations
+- Research a mechanism: read the corresponding package README (e.g. `dsh-agent-instructions/README.md`)
+- Change settings: edit `cordis.patch.yml`, follow the YAML array format, where `id` identifies the row
+- Inspect a session: write a node script and decompress with `zstdDecompressSync`

@@ -1,67 +1,67 @@
-# my_agent_setting — DSH & Antigravity 精簡鏡像
+# my_agent_setting — Minimal DSH & Antigravity Mirror
 
-呢個 repo 鏡像 cheun 部機 **DSH desktop app** 同 **Antigravity (`agy`)** 共用嘅客製化設定、skills 同外部工具清單，用嚟換機 / 還原 / 備份。
+This repo mirrors cheun's shared custom settings, skills, and external tool inventory for the **DSH desktop app** and **Antigravity (`agy`)** — for machine migration, restore, and backup.
 
-**2026-10-16 大清潔**：唔再 mirror 舊 npm `npx @deepseek-ai/dsh web` web profile 設定，只保留日常用緊嘅 skills、MCP server、全域指令、DSH desktop profile 設定，以及跨 repo 外部工具清單（2026-12-22 補齊）。
-清走嘅嘢全部喺本機 `_trash/cleanup-2026-10-16/`（冇真刪）；已 track 過嘅仲可以喺 git history 拎返，大清潔前最後 commit：`043d1cc`。
+**2026-10-16 cleanup**: the old npm `npx @deepseek-ai/dsh web` web profile config is no longer mirrored. Only daily-use skills, MCP servers, global instructions, the DSH desktop profile config, and the cross-repo external tool inventory (added 2026-12-22) are kept.
+Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was truly deleted); previously tracked items can still be recovered from git history. Last commit before the cleanup: `043d1cc`.
 
-## 內容
+## Contents
 
-| 路徑 | 用途 | 還原去邊 |
+| Path | Purpose | Restores to |
 |---|---|---|
-| `AGENTS.md` | 用戶全域指令（每個 DSH session 開頭自動載入） | `~/.dsh/AGENTS.md` |
-| `skills/` | 共用 skills（129 個目錄；含 `feature-workflow`、`tla-code-review`、`codebase-structure`、`caveman`、`reverse-engineer-anything` 等） | `~/.dsh/skills/`（及按需抄核心 skills 去 `~/.gemini/config/skills/`、`~/.agents/skills/`） |
-| `mcp/agent-cross-session-mcp/` | cross-session MCP server 源碼 | `~/.dsh/repos/agent_cross-session_mcp/` |
-| `profiles/desktop/cordis.patch.yml` | **DSH desktop profile patch** — DeepSeek Search/Fetch API（預設）、Exa（後備）、AWS MCP、cross-session MCP、codebase-memory-mcp (`cbm`)、subagent model 清單、UI / permission 設定 | `~/.dsh/profiles/desktop/cordis.patch.yml` |
-| `profiles/desktop/package.json` | **DSH desktop profile plugin 清單**（版本 pin，換機要裝返嘅嘢） | `~/.dsh/profiles/desktop/package.json` |
-| `tools/` | 跨 repo 外部工具清單（`manifest.yaml` + `README.md`：`ARTEX`、`ansede-static`、`codebase-memory-mcp`、`rea-agents`、`OpenViking` 等）同 Antigravity multi-harness 還原指引 | 參考 [`tools/README.md`](tools/README.md) |
+| `AGENTS.md` | User-global instructions (auto-loaded at the start of every DSH session) | `~/.dsh/AGENTS.md` |
+| `skills/` | Shared skills (129 directories; includes `feature-workflow`, `tla-code-review`, `codebase-structure`, `caveman`, `reverse-engineer-anything`, etc.) | `~/.dsh/skills/` (copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
+| `mcp/agent-cross-session-mcp/` | Cross-session MCP server source | `~/.dsh/repos/agent_cross-session_mcp/` |
+| `profiles/desktop/cordis.patch.yml` | **DSH desktop profile patch** — DeepSeek Search/Fetch API (default), Exa (fallback), AWS MCP, cross-session MCP, codebase-memory-mcp (`cbm`), subagent model list, UI / permission settings | `~/.dsh/profiles/desktop/cordis.patch.yml` |
+| `profiles/desktop/package.json` | **DSH desktop profile plugin list** (pinned versions to reinstall on a new machine) | `~/.dsh/profiles/desktop/package.json` |
+| `tools/` | Cross-repo external tool inventory (`manifest.yaml` + `README.md`: `ARTEX`, `ansede-static`, `codebase-memory-mcp`, `rea-agents`, `OpenViking`, etc.) plus the Antigravity multi-harness restore guide | See [`tools/README.md`](tools/README.md) |
 
-### Desktop profile 而家裝咗嘅 plugin
+### Plugins currently installed in the desktop profile
 
-`dsh-drop-caret`、`@wxg-prc-cpg/browser-skill-dsh-plugin`、`@openviking/dsh-memory-plugin`（記憶）、
-`@deepseek-ai/dsh-web-search-exa`（Exa，後備）、`@tt-a1i/archify-dsh`，加上 `package.json` `dsh.profile.bundles` 內嘅實驗性 bundle（`auto-review`、`plugin-market`、`ralph`、`session-search`、`tool-worktree` 等）。
+`dsh-drop-caret`, `@wxg-prc-cpg/browser-skill-dsh-plugin`, `@openviking/dsh-memory-plugin` (memory),
+`@deepseek-ai/dsh-web-search-exa` (Exa, fallback), `@tt-a1i/archify-dsh`, plus the experimental bundles in `package.json`'s `dsh.profile.bundles` (`auto-review`, `plugin-market`, `ralph`, `session-search`, `tool-worktree`, etc.).
 
-## 換機還原步驟
+## New machine restore steps
 
 ### A. DSH Desktop
 
-1. 裝 DSH desktop app，開一次，等佢生成 `%USERPROFILE%\.dsh\`
-2. Skills：`xcopy /E /I /Y skills %USERPROFILE%\.dsh\skills`
-3. 全域指令：`copy /Y AGENTS.md %USERPROFILE%\.dsh\AGENTS.md`
-4. Desktop profile 設定：
+1. Install the DSH desktop app and launch it once so it creates `%USERPROFILE%\.dsh\`.
+2. Skills: `xcopy /E /I /Y skills %USERPROFILE%\.dsh\skills`
+3. Global instructions: `copy /Y AGENTS.md %USERPROFILE%\.dsh\AGENTS.md`
+4. Desktop profile config:
    ```
    copy /Y profiles\desktop\cordis.patch.yml %USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml
    copy /Y profiles\desktop\package.json    %USERPROFILE%\.dsh\profiles\desktop\package.json
    ```
-5. Cross-session MCP server：`xcopy /E /I /Y mcp\agent-cross-session-mcp %USERPROFILE%\.dsh\repos\agent_cross-session_mcp`
-   （`cordis.patch.yml` 個 `mcp-cross-session` row 就係指呢個 path，搬去第二度要改 path）
-6. 裝返 plugin — **desktop profile 唔可以用 CLI 改**（`dsh --profile desktop` 會被拒：`profile desktop is managed exclusively by the Electron application`）。
-   開 desktop app → Plugin Market 逐個裝返 `package.json` 列嘅 plugin，或者喺 `%USERPROFILE%\.dsh\profiles\desktop` 直接 `pnpm install`。
-7. **重啟 app**（composition 係啟動期建立，唔重啟唔生效）。
+5. Cross-session MCP server: `xcopy /E /I /Y mcp\agent-cross-session-mcp %USERPROFILE%\.dsh\repos\agent_cross-session_mcp`
+   (the `mcp-cross-session` row in `cordis.patch.yml` points to this path; update it if you move the folder elsewhere)
+6. Reinstall plugins — **the desktop profile cannot be modified via CLI** (`dsh --profile desktop` is rejected: `profile desktop is managed exclusively by the Electron application`).
+   Open the desktop app → Plugin Market and install each plugin listed in `package.json`, or run `pnpm install` directly in `%USERPROFILE%\.dsh\profiles\desktop`.
+7. **Restart the app** (the composition is built at startup; changes only take effect after a restart).
 
 ### B. Antigravity (`agy`)
 
-1. 核心 workflow skills 抄去 `%USERPROFILE%\.gemini\config\skills\`（`brainstorming`、`caveman`、`codebase-structure`、`feature-workflow`、`tla-code-review`、`using-superpowers`、`verification-before-completion`、`writing-plans`）。
-2. Cross-harness skills 抄去 `%USERPROFILE%\.agents\skills\`（`reverse-engineer-anything`）。
-3. 完整 PowerShell 指令同 repo `AGENTS.md` → `agy.md` / `dsh.md` router 模式見 [`tools/README.md`](tools/README.md)。
+1. Copy core workflow skills to `%USERPROFILE%\.gemini\config\skills\` (`brainstorming`, `caveman`, `codebase-structure`, `feature-workflow`, `tla-code-review`, `using-superpowers`, `verification-before-completion`, `writing-plans`).
+2. Copy cross-harness skills to `%USERPROFILE%\.agents\skills\` (`reverse-engineer-anything`).
+3. Full PowerShell commands and the repo `AGENTS.md` → `agy.md` / `dsh.md` router pattern are in [`tools/README.md`](tools/README.md).
 
-### C. 外部工具同憑證（唔喺呢個 repo）
+### C. External tools and credentials (not in this repo)
 
-詳細版本同安裝指令見 [`tools/manifest.yaml`](tools/manifest.yaml) 同 [`tools/README.md`](tools/README.md)：
-- **DeepSeek Search / Fetch API**：`DEEPSEEK_API_KEY` 放 `~/.dsh/.credentials.yaml`（預設 `web` provider）；Exa 後備用 `EXA_API_KEY` 放 `~/.dsh/.env`
-- **codebase-memory-mcp (`cbm`)**：`~/.dsh/repos/codebase-memory-mcp/bin/codebase-memory-mcp.exe` + `~/.cbm/{cache,runtime}`
-- **REA (`rea-agents@6.7.0`)**：`npx -y rea-agents@6.7.0 setup --client <antigravity|dsh> --dry-run --json`
-- **AWS MCP**：`~/.local/bin/mcp-proxy-for-aws.exe` + `~/.aws` credentials
-- **OpenViking 記憶**：OV server（port 1933）+ `~/.openviking/ov.conf`
-- **Security / SAST**：`ARTEX`（`BaaRai/ARTEX` @ `9c5069c`）、`ansede-static==6.4.0`（`Psyche` pre-commit gate）
+For exact versions and install commands, see [`tools/manifest.yaml`](tools/manifest.yaml) and [`tools/README.md`](tools/README.md):
+- **DeepSeek Search / Fetch API**: put `DEEPSEEK_API_KEY` in `~/.dsh/.credentials.yaml` (default `web` provider); the Exa fallback uses `EXA_API_KEY` in `~/.dsh/.env`
+- **codebase-memory-mcp (`cbm`)**: `~/.dsh/repos/codebase-memory-mcp/bin/codebase-memory-mcp.exe` + `~/.cbm/{cache,runtime}`
+- **REA (`rea-agents@6.7.0`)**: `npx -y rea-agents@6.7.0 setup --client <antigravity|dsh> --dry-run --json`
+- **AWS MCP**: `~/.local/bin/mcp-proxy-for-aws.exe` + `~/.aws` credentials
+- **OpenViking memory**: OV server (port 1933) + `~/.openviking/ov.conf`
+- **Security / SAST**: `ARTEX` (`BaaRai/ARTEX` @ `9c5069c`), `ansede-static==6.4.0` (`Psyche` pre-commit gate)
 
-## 驗證
+## Verification
 
-- DSH 側邊欄見到 skills 清單，新 session 有 `mcp__crosssession__*`、`mcp__openviking__*`、`mcp__aws__*`、`mcp__cbm__*` tools
-- `web_search` 用得（預設 provider = `deepseek-search-api`）
-- Antigravity `<skills>` 自動載入 `~/.gemini/config/skills/` 同 `~/.agents/skills/`
+- DSH sidebar shows the skills list; a new session has `mcp__crosssession__*`, `mcp__openviking__*`, `mcp__aws__*`, `mcp__cbm__*` tools
+- `web_search` works (default provider = `deepseek-search-api`)
+- Antigravity `<skills>` auto-loads `~/.gemini/config/skills/` and `~/.agents/skills/`
 
-## 注意
+## Notes
 
-- **唔好** commit 真 API key（`.credentials.yaml` / `.env` 已 gitignore）
-- 更新咗 skill、改咗 `AGENTS.md`、加減／升級咗 plugin 或工具 → 順手 sync 返落呢個 repo（AGENTS.md 規則 8）
+- **Never** commit real API keys (`.credentials.yaml` / `.env` are gitignored)
+- After updating a skill, editing `AGENTS.md`, or adding/removing/upgrading a plugin or tool → sync back to this repo (AGENTS.md rule 8)

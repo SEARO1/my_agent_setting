@@ -1,33 +1,33 @@
 ---
 name: memory-distill
-description: 將 DSH 舊 session（~/.dsh/sessions 嘅 JSONL+zstd transcripts）蒸餾成結構化摘要，再寫入 knowledge/memory/ 做長期記憶。當用戶想我「記住之前傾過嘅嘢」、想回顧舊對話、或者要整理 session 知識時使用。
-whenToUse: 用戶要求記住舊 session 內容、定期知識整理、或者想知以前傾過啲咩。
+description: Distill old DSH sessions (JSONL+zstd transcripts under ~/.dsh/sessions) into structured summaries and write them to knowledge/memory/ as long-term memory. Use when the user asks me to remember something from earlier conversations, review past conversations, or organize session knowledge.
+whenToUse: The user asks to remember old session content, wants periodic knowledge cleanup, or asks what was discussed before.
 ---
 
-# Memory Distill（Session 蒸餾）
+# Memory Distill (Session Distillation)
 
-將舊對話蒸餾入知識庫，係 OpenClaw「dreaming sweep」概念嘅 DSH 版本。
+Distill old conversations into the knowledge base — the DSH version of OpenClaw's "dreaming sweep" concept.
 
-## 步驟
+## Steps
 
-1. **產生 digests**（script 自動做）：
+1. **Generate digests** (the script does this automatically):
    ```powershell
    node "$HOME/Desktop/knowledge/scripts/distill-sessions.mjs"
    ```
-   輸出去 `knowledge/memory/digests/`，每個 session 一個 .md：標題、日期、用戶問題、回覆節錄、用過嘅工具。
+   Output goes to `knowledge/memory/digests/`, one .md per session: title, date, user questions, reply excerpts, and tools used.
 
-2. **讀 digests**：用 glob/grep 睇 `knowledge/memory/digests/*.md`，揀有價值嘅 session（有實質知識/決定/研究發現嘅）。
+2. **Read the digests**: use glob/grep on `knowledge/memory/digests/*.md` and pick valuable sessions (those with substantive knowledge, decisions, or research findings).
 
-3. **寫蒸餾筆記**：將有價值嘅內容寫成主題筆記入 `knowledge/memory/`（例如 `2026-08-16-dsh-rag-build.md`）：
-   - 寫俾「未來嘅我」睇：自包含、有結論、有檔案路徑
-   - 跟 knowledge/ 嘅規約（frontmatter tags/updated）
-   - 唔好複製成段 transcript；要濃縮成「學到咗咩／做咗咩／下一步」
+3. **Write distilled notes**: turn valuable content into topical notes in `knowledge/memory/` (for example `2026-08-16-dsh-rag-build.md`):
+   - Write for your "future self": self-contained, with conclusions and file paths
+   - Follow the knowledge/ conventions (frontmatter tags/updated)
+   - Don't copy whole transcript chunks; condense into "what I learned / what I did / next steps"
 
-4. **更新 index**：`knowledge/memory/index.md` 加一行；`knowledge/README.md` 結構表如有需要就更新。
+4. **Update the index**: add a line to `knowledge/memory/index.md`; update the structure table in `knowledge/README.md` if needed.
 
-5. **清理**：digests 係中間產物，蒸餾完可以保留（好細），或者 move 去 `knowledge/memory/_trash/`。
+5. **Clean up**: digests are intermediate artifacts — keep them after distilling (they're tiny) or move them to `knowledge/memory/_trash/`.
 
-## 原則
-- Raw transcript 唔係知識；蒸餾先係。
-- 每條筆記要可以獨立閱讀（冇前文都明）。
-- 決定/偏好/研究發現優先；流水帳跳過。
+## Principles
+- Raw transcripts are not knowledge; distillation is.
+- Every note must be readable on its own (makes sense without prior context).
+- Prioritize decisions, preferences, and research findings; skip play-by-play logs.

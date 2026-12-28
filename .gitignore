@@ -1,16 +1,16 @@
-# 敏感檔案 — 真 API key 永遠唔好 commit
+# Sensitive files — never commit real API keys
 .credentials.yaml
 *.key
 *.pem
 .env
 
-# 本地 runtime 產物
+# Local runtime artifacts
 *.log
 node_modules/
 *.zip
 
-# 移走嘅嘢（規則 2：唔刪，move 去 _trash/）
+# Moved-out stuff (rule 2: never delete, move to _trash/)
 _trash/
 
-# knowledge 由 OpenViking 自動管理，唔喺呢個 repo（規則 11）
+# Knowledge is managed automatically by OpenViking; not in this repo (rule 11)
 knowledge/
