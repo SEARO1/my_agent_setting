@@ -15,6 +15,7 @@ Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was tr
 | `profiles/desktop/cordis.patch.yml` | **DSH desktop profile patch** — DeepSeek Search/Fetch API (default), Exa (fallback), AWS MCP, cross-session MCP, codebase-memory-mcp (`cbm`), subagent model list, UI / permission settings | `~/.dsh/profiles/desktop/cordis.patch.yml` |
 | `profiles/desktop/package.json` | **DSH desktop profile plugin list** (pinned versions to reinstall on a new machine) | `~/.dsh/profiles/desktop/package.json` |
 | `tools/` | Cross-repo external tool inventory (`manifest.yaml` + `README.md`: `ARTEX`, `ansede-static`, `codebase-memory-mcp`, `rea-agents`, `OpenViking`, etc.) plus the Antigravity multi-harness restore guide | See [`tools/README.md`](tools/README.md) |
+| `harness/STT_Sum_Tag_Trend/` | Mirror of the `STT_Sum_Tag_Trend` repo harness: `AGENTS.md`, `agy.md`, `dsh.md`, `t3.md` router files and `.agents/skills/` (11 repo-local skills) | `<STT_Sum_Tag_Trend repo root>` + `<repo>/.agents/skills/` |
 
 ### Plugins currently installed in the desktop profile
 

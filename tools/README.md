@@ -39,10 +39,15 @@ Copy-Item -Recurse -Force "skills\reverse-engineer-anything" "$env:USERPROFILE\.
 
 ### 2. Per-repository harness router pattern
 
-Repositories shared between **Antigravity (`agy`)** and **DeepSeek Harness (`dsh`)** use a
-three-file router at the repo root:
+Repositories shared between **T3 Code (`t3`)**, **Antigravity (`agy`)**, and **DeepSeek Harness (`dsh`)**
+use a four-file router at the repo root:
 
 - `AGENTS.md` — shared always-loaded rules (architecture, invariants, verification, hard limits) plus a top-of-file router pointing each harness to its own file.
+- `t3.md` — T3 Code 3-agent routing (`[NEON]` / `[DS-FLASH]` / `[HELIUM]`), provider/model/effort bindings, dispatch template, and escalation rule.
 - `agy.md` — Antigravity-specific subagent dispatch (`invoke_subagent`), model bindings, sandbox rules, and `.agents/skills/` autoload list.
 - `dsh.md` — DSH-specific `subagent` dispatch, `~/.dsh/skills/` autoload list, and profile guardrails.
-- `.agents/skills/` — repo-specific contract skills (e.g. `access-control`, `service-pack`) and any repo-tailored workflow overrides.
+- `.agents/skills/` — repo-local skill package (`access-control`, `service-pack`, `coding-flow`, `semgrep-prepush-gate`, etc.) and repo-tailored workflow overrides.
+
+The current `STT_Sum_Tag_Trend` harness is mirrored at
+[`../harness/STT_Sum_Tag_Trend/`](../harness/STT_Sum_Tag_Trend/) (router files + `.agents/skills/`).
+Restore by copying those files back to the repository root / `.agents/skills/`.

@@ -1,6 +1,6 @@
 # External tools and agent harnesses used across workspaces.
 # Secrets, API keys, and credentials are never stored here.
-updated: "2026-12-22"
+updated: "2026-12-29"
 
 harnesses:
   dsh_desktop:
@@ -27,6 +27,7 @@ harnesses:
       shared: AGENTS.md
       antigravity: agy.md
       dsh: dsh.md
+      t3: t3.md
     recommended_global_skills:
       - brainstorming
       - caveman
@@ -38,6 +39,34 @@ harnesses:
       - writing-plans
     cross_harness_skills:
       - reverse-engineer-anything
+
+  stt_sum_tag_trend_repo_harness:
+    name: STT_Sum_Tag_Trend per-repository harness (mirror)
+    source_repo: "C:\\Users\\cheun\\Desktop\\VeServe\\SA\\STT_Sum_Tag_Trend"
+    mirror_dir: harness/STT_Sum_Tag_Trend
+    restore:
+      - source: harness/STT_Sum_Tag_Trend/AGENTS.md
+        target: "<repo>\\AGENTS.md"
+      - source: harness/STT_Sum_Tag_Trend/agy.md
+        target: "<repo>\\agy.md"
+      - source: harness/STT_Sum_Tag_Trend/dsh.md
+        target: "<repo>\\dsh.md"
+      - source: harness/STT_Sum_Tag_Trend/t3.md
+        target: "<repo>\\t3.md"
+      - source: harness/STT_Sum_Tag_Trend/.agents/skills/
+        target: "<repo>\\.agents\\skills\\"
+    skills:
+      - access-control
+      - brainstorming
+      - caveman
+      - codebase-structure
+      - coding-flow
+      - semgrep-prepush-gate
+      - service-pack
+      - tla-code-review
+      - using-superpowers
+      - verification-before-completion
+      - writing-plans
 
 tools:
   - id: artex
