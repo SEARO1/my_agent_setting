@@ -10,7 +10,7 @@ Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was tr
 | Path | Purpose | Restores to |
 |---|---|---|
 | `AGENTS.md` | User-global instructions (auto-loaded at the start of every DSH session) | `~/.dsh/AGENTS.md` |
-| `skills/` | Shared skills (129 directories; includes `feature-workflow`, `tla-code-review`, `codebase-structure`, `caveman`, `reverse-engineer-anything`, etc.) | `~/.dsh/skills/` (copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
+| `skills/` | Shared skills (132 directories; includes `coding-flow`, `access-control`, `semgrep-prepush-gate`, `service-pack`, `tla-code-review`, `codebase-structure`, `caveman`, `reverse-engineer-anything`, etc.) | `~/.dsh/skills/` (copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
 | `mcp/agent-cross-session-mcp/` | Cross-session MCP server source | `~/.dsh/repos/agent_cross-session_mcp/` |
 | `profiles/desktop/cordis.patch.yml` | **DSH desktop profile patch** — DeepSeek Search/Fetch API (default), Exa (fallback), AWS MCP, cross-session MCP, codebase-memory-mcp (`cbm`), subagent model list, UI / permission settings | `~/.dsh/profiles/desktop/cordis.patch.yml` |
 | `profiles/desktop/package.json` | **DSH desktop profile plugin list** (pinned versions to reinstall on a new machine) | `~/.dsh/profiles/desktop/package.json` |
@@ -42,7 +42,7 @@ Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was tr
 
 ### B. Antigravity (`agy`)
 
-1. Copy core workflow skills to `%USERPROFILE%\.gemini\config\skills\` (`brainstorming`, `caveman`, `codebase-structure`, `feature-workflow`, `tla-code-review`, `using-superpowers`, `verification-before-completion`, `writing-plans`).
+1. Copy core workflow skills to `%USERPROFILE%\.gemini\config\skills\` (`brainstorming`, `caveman`, `codebase-structure`, `coding-flow`, `tla-code-review`, `using-superpowers`, `verification-before-completion`, `writing-plans`).
 2. Copy cross-harness skills to `%USERPROFILE%\.agents\skills\` (`reverse-engineer-anything`).
 3. Full PowerShell commands and the repo `AGENTS.md` → `agy.md` / `dsh.md` router pattern are in [`tools/README.md`](tools/README.md).
 

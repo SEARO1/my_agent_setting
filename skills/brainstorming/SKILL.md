@@ -21,6 +21,8 @@ the approval gate never does.
 
 ## Three Paths
 
+> **Repo override (`coding-flow`):** For changes that land schema, routes, permissions, or a workflow, `.agents/skills/coding-flow/SKILL.md` Step 1 supersedes the `Bounded` shortcut below and combines the spec + plan into Step 2's single read-only reviewer (`VERDICT: APPROVE` gates implementation directly without a second user pause).
+
 Before your first question, classify the request and say the
 classification out loud — "this looks bounded, so I'll present a short
 design here rather than write a spec" — so your human partner can
@@ -147,8 +149,7 @@ digraph brainstorming {
 ```
 
 **Terminal states are path-bound.** Architectural: the ONLY skill you
-invoke after brainstorming is writing-plans — never frontend-design,
-mcp-builder, or any other implementation skill. Bounded: after
+invoke after brainstorming is writing-plans — never an implementation skill. Bounded: after
 approval, implementation proceeds directly through the normal
 development workflow; no plan document. Spike: the terminal state is a
 reported recommendation.
@@ -205,7 +206,6 @@ is the whole process.
 
 - Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   - (User preferences for spec location override this default)
-- Use elements-of-style:writing-clearly-and-concisely skill if available
 - Commit the design document to git
 
 **Spec Self-Review:**
@@ -247,4 +247,4 @@ A browser-based companion for showing mockups, diagrams, and visual options duri
 A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question — use the terminal. "Which wizard layout works better?" is a visual question — use the browser.
 
 If they agree to the companion, read the detailed guide before proceeding:
-`skills/brainstorming/visual-companion.md`
+`.agents/skills/brainstorming/visual-companion.md`

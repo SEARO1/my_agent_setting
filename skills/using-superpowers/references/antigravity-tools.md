@@ -1,23 +1,14 @@
-# Antigravity CLI (`agy`) Tool Mapping
+# Antigravity (`agy`) Tool Mapping
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On the Antigravity CLI (`agy`) these resolve to the tools below.
+Skills speak in actions ("dispatch a subagent", "create a todo", "read/edit a file"). On Antigravity (`agy`) these resolve to the tools below. For T3 Code 3-agent routing (`[NEON]`, `[DS-FLASH]`, `[HELIUM]`), [`t3.md`](../../../../t3.md) and [`agy.md`](../../../../agy.md) govern.
 
-| Action skills request | Antigravity CLI equivalent |
-|----------------------|----------------------|
-| Dispatch a subagent (`Subagent (general-purpose):` template) | `invoke_subagent` with a built-in `TypeName` — `self` for full-capability work, `research` for read-only |
-| Task tracking ("create a todo", "mark complete") | a **task artifact** — `write_to_file` with `IsArtifact: true` and `ArtifactType: "task"` (see [Task tracking](#task-tracking)). **Not** `manage_task`, which manages background processes. |
+| Action skills request | Antigravity equivalent |
+| --- | --- |
+| Dispatch a subagent (`Subagent (general-purpose):` template) | `invoke_subagent` with `TypeName: "self"` (full capability) or `"research"` (read-only), or `delegate_task` in T3 Code 3-agent mode (`t3.md`) |
+| Task tracking ("create a todo", "mark complete") | `update_steps` (live checklist; always send the full ordered list). **Not** `manage_task`, which manages background processes (`list`/`kill`/`status`/`send_input`) |
+| Read / create / modify files | `read_file`, `write_file`, `edit_file` |
+| Multi-choice user clarification | `ask_question` |
 
 ## Task tracking
 
-Antigravity has **no todo tool** (`manage_task` manages background
-processes — `list`/`kill`/`status`/`send_input` — it is *not* a checklist). When a
-skill says to create a todo list or track tasks, maintain a **task artifact**: a
-markdown checklist saved with `write_to_file` (`IsArtifact: true`,
-`ArtifactMetadata.ArtifactType: "task"`), edited with `replace_file_content` /
-`multi_replace_file_content` as you go.
-
-At the start of any multi-step task, create the task artifact listing every step of
-your plan. As you complete each step, edit the artifact to mark it done (`- [x]`).
-If the plan changes, update the checklist. Keep it current — it is your source of
-truth for what remains; once the conversation gets long, re-read it before starting
-each step.
+Use `update_steps` on multi-step tasks (3–12 steps): call it when starting the first step, mark each finished step `done` as you move to the next, and mark every step `done` before writing your final reply. Never use `manage_task` as a checklist.

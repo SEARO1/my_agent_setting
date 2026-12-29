@@ -21,14 +21,14 @@ This is not negotiable. You cannot rationalize your way out of this.
 
 **Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
 
-Then announce "Using [skill] to [purpose]" and follow the skill exactly. If it has a checklist, create a todo per item.
+Then announce "Using [skill] to [purpose]" and follow the skill exactly. (When `caveman` voice is active per `AGENTS.md`, invoke and follow the skill silently without printing the announcement — surface skill names only for gate verdicts or blocks.) If it has a checklist, create a todo per item.
 
 ## Skill Priority
 
-When multiple skills apply, process skills come first — they set the approach, then implementation skills (frontend-design, etc.) carry it out. Brainstorming and systematic-debugging are Superpowers' most common process skills, but the rule holds for any of them.
+When multiple skills apply, process skills come first — they set the approach, then domain/verification skills carry it out.
 
-- "Let's build X" → superpowers:brainstorming first, then implementation skills.
-- "Fix this bug" → superpowers:systematic-debugging first, then domain skills.
+- "Let's build X" → `.agents/skills/brainstorming` + `.agents/skills/coding-flow` first, then domain skills (`.agents/skills/access-control`, `.agents/skills/service-pack`, `.agents/skills/codebase-structure`).
+- "Is X ready / passing?" → `.agents/skills/verification-before-completion` before making any completion claim.
 
 ## Red Flags
 

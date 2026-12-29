@@ -13,7 +13,7 @@ Assume they are a skilled developer, but know almost nothing about our toolset o
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-**Context:** If working in an isolated worktree, it should have been created via the `superpowers:using-git-worktrees` skill at execution time.
+**Context:** When executing in isolated Git worktrees, follow `t3.md` (`isolation: "worktree"`) and `.agents/skills/coding-flow/SKILL.md` Step 4.
 
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
@@ -58,7 +58,7 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Follow `.agents/skills/coding-flow/SKILL.md` Steps 2–4 and the active harness adapter (`AGENTS.md` + `t3.md` / `agy.md` / `dsh.md`). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -152,20 +152,7 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 ## Execution Handoff
 
-After saving the plan, offer execution choice:
+After saving the plan, follow `.agents/skills/coding-flow/SKILL.md` Steps 2–4:
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
-
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
-
-**2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
-
-**Which approach?"**
-
-**If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
-- Fresh subagent per task + two-stage review
-
-**If Inline Execution chosen:**
-- **REQUIRED SUB-SKILL:** Use superpowers:executing-plans
-- Batch execution with checkpoints for review
+1. Send BOTH the spec (`docs/superpowers/specs/<date>-<slug>.md`) and this plan (`docs/superpowers/plans/<date>-<slug>.md`) to Step 2's single combined read-only reviewer (`t3.md` → `[NEON]`, `agy.md` → `research` subagent, `dsh.md` → read-only `subagent`).
+2. Once the reviewer returns `VERDICT: APPROVE`, dispatch file-disjoint implementation slices immediately per the active harness adapter (`t3.md` / `agy.md` / `dsh.md`, max 4 parallel implementers) — do NOT pause for a second user approval.

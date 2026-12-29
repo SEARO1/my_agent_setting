@@ -32,7 +32,10 @@ harnesses:
       - brainstorming
       - caveman
       - codebase-structure
-      - feature-workflow
+      - coding-flow
+      - access-control
+      - semgrep-prepush-gate
+      - service-pack
       - tla-code-review
       - using-superpowers
       - verification-before-completion

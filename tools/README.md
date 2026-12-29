@@ -28,7 +28,7 @@ skills into `%USERPROFILE%\.agents\skills\`:
 
 ```powershell
 $core = @(
-  'brainstorming', 'caveman', 'codebase-structure', 'feature-workflow',
+  'brainstorming', 'caveman', 'codebase-structure', 'coding-flow',
   'tla-code-review', 'using-superpowers', 'verification-before-completion', 'writing-plans'
 )
 foreach ($s in $core) {
