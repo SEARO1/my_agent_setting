@@ -10,7 +10,7 @@ Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was tr
 | Path | Purpose | Restores to |
 |---|---|---|
 | `AGENTS.md` | User-global instructions (auto-loaded at the start of every DSH session) | `~/.dsh/AGENTS.md` |
-| `skills/` | Shared skills (132 directories; includes `coding-flow`, `access-control`, `semgrep-prepush-gate`, `service-pack`, `tla-code-review`, `codebase-structure`, `caveman`, `reverse-engineer-anything`, etc.) | `~/.dsh/skills/` (copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
+| `skills/` | Shared skills, grouped into category folders (`aws`, `claude-tooling`, `code-workflow`, `diagrams-ui`, `dsh-personal`, `n8n`, `planning-ideation`, `security-re`, `skill-mcp-authoring`, `stt-rules`, `supabase-legacy`, `writing-learning`; 132 skill dirs total) | Flatten to `~/.dsh/skills/<skill>/` (DSH scans only flat skill roots; copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
 | `mcp/agent-cross-session-mcp/` | Cross-session MCP server source | `~/.dsh/repos/agent_cross-session_mcp/` |
 | `profiles/desktop/cordis.patch.yml` | **DSH desktop profile patch** — DeepSeek Search/Fetch API (default), Exa (fallback), AWS MCP, cross-session MCP, codebase-memory-mcp (`cbm`), subagent model list, UI / permission settings | `~/.dsh/profiles/desktop/cordis.patch.yml` |
 | `profiles/desktop/package.json` | **DSH desktop profile plugin list** (pinned versions to reinstall on a new machine) | `~/.dsh/profiles/desktop/package.json` |
@@ -27,7 +27,11 @@ Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was tr
 ### A. DSH Desktop
 
 1. Install the DSH desktop app and launch it once so it creates `%USERPROFILE%\.dsh\`.
-2. Skills: `xcopy /E /I /Y skills %USERPROFILE%\.dsh\skills`
+2. Skills: flatten category folders into `%USERPROFILE%\.dsh\skills\` (DSH discovers only `skills/<name>/SKILL.md`, not nested category folders):
+   ```powershell
+   Get-ChildItem skills -Directory | ForEach-Object { Get-ChildItem $_.FullName -Directory } |
+     ForEach-Object { Copy-Item -Recurse -Force $_.FullName "$env:USERPROFILE\.dsh\skills\$($_.Name)" }
+   ```
 3. Global instructions: `copy /Y AGENTS.md %USERPROFILE%\.dsh\AGENTS.md`
 4. Desktop profile config:
    ```

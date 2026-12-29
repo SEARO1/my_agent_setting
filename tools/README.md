@@ -23,8 +23,10 @@ fresh machine can reproduce the full workflow without storing binaries or secret
 
 ### 1. Antigravity (`agy`) global skill restore
 
-Copy core workflow skills into `%USERPROFILE%\.gemini\config\skills\` and cross-harness
-skills into `%USERPROFILE%\.agents\skills\`:
+`skills/` is grouped into category folders; skill directories live one level down
+(`skills/<category>/<skill>/SKILL.md`). Copy core workflow skills into
+`%USERPROFILE%\.gemini\config\skills\` and cross-harness skills into `%USERPROFILE%\.agents\skills\`
+(flattening the category folder):
 
 ```powershell
 $core = @(
@@ -32,9 +34,13 @@ $core = @(
   'tla-code-review', 'using-superpowers', 'verification-before-completion', 'writing-plans'
 )
 foreach ($s in $core) {
-  Copy-Item -Recurse -Force "skills\$s" "$env:USERPROFILE\.gemini\config\skills\$s"
+  $src = Get-ChildItem skills -Directory | ForEach-Object { Join-Path $_.FullName $s } |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+  Copy-Item -Recurse -Force $src "$env:USERPROFILE\.gemini\config\skills\$s"
 }
-Copy-Item -Recurse -Force "skills\reverse-engineer-anything" "$env:USERPROFILE\.agents\skills\reverse-engineer-anything"
+$rev = (Get-ChildItem skills -Directory | ForEach-Object { Join-Path $_.FullName 'reverse-engineer-anything' } |
+  Where-Object { Test-Path $_ } | Select-Object -First 1)
+Copy-Item -Recurse -Force $rev "$env:USERPROFILE\.agents\skills\reverse-engineer-anything"
 ```
 
 ### 2. Per-repository harness router pattern
