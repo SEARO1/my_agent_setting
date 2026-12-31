@@ -10,7 +10,7 @@ Everything removed lives locally in `_trash/cleanup-2026-10-16/` (nothing was tr
 | Path | Purpose | Restores to |
 |---|---|---|
 | `AGENTS.md` | User-global instructions (auto-loaded at the start of every DSH session) | `~/.dsh/AGENTS.md` |
-| `skills/` | Shared skills, grouped into category folders (`aws`, `claude-tooling`, `code-workflow`, `diagrams-ui`, `dsh-personal`, `n8n`, `planning-ideation`, `security-re`, `skill-mcp-authoring`, `stt-rules`, `supabase-legacy`, `writing-learning`; 132 skill dirs total) | Flatten to `~/.dsh/skills/<skill>/` (DSH scans only flat skill roots; copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
+| `skills/` | Shared skills, grouped into category folders (`code-workflow`, `dsh-personal`, `planning-ideation`, `security-re`, `skill-mcp-authoring`, `stt-rules`, `writing-learning`; 71 skill dirs total) | Flatten to `~/.dsh/skills/<skill>/` (DSH scans only flat skill roots; copy core skills to `~/.gemini/config/skills/` and `~/.agents/skills/` as needed) |
 | `mcp/agent-cross-session-mcp/` | Cross-session MCP server source | `~/.dsh/repos/agent_cross-session_mcp/` |
 | `profiles/desktop/cordis.patch.yml` | **DSH desktop profile patch** — DeepSeek Search/Fetch API (default), Exa (fallback), AWS MCP, cross-session MCP, codebase-memory-mcp (`cbm`), subagent model list, UI / permission settings | `~/.dsh/profiles/desktop/cordis.patch.yml` |
 | `profiles/desktop/package.json` | **DSH desktop profile plugin list** (pinned versions to reinstall on a new machine) | `~/.dsh/profiles/desktop/package.json` |
